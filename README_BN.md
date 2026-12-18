@@ -526,3 +526,7 @@ curl -i https://YOUR-PAGES-DOMAIN/api/admin/overview
 - Existing D1 prepared statements, session cookie, API admin guards, provider HMAC callbacks ও wallet ledger অপরিবর্তিত আছে.
 
 **Production status reminder:** Provider-specific Offerwall/Shortlink adapters, supplier API schema, payout approval, email delivery, Google OAuth client, Turnstile keys এবং Cloudflare account bindings তোমার নিজের account credentials দিয়ে configure ও sandbox/live test করতে হবে। Project files deploy করা মানেই external provider বা top-up supplier connected হয়ে যায় না।
+
+## Cloudflare deployment error fix (v1.1.1)
+
+যদি deployment log-এ `Script fricaa-live not found` দেখায়, আগে আলাদা `fricaa-live` Durable Object Worker deploy করতে হবে। Updated `_redirects` ও Worker Git deployment configuration-সহ ধাপগুলো `CLOUDFLARE_DEPLOY_FIX_BN.md`-এ দেওয়া আছে।
