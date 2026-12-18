@@ -1,0 +1,14 @@
+{
+  "name": "Fricaa Rewards",
+  "short_name": "Fricaa",
+  "description": "Earn points, level up and redeem gaming rewards.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#090a0f",
+  "theme_color": "#090a0f",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" },
+    { "src": "/assets/avatar-fox-mage.webp", "sizes": "320x320", "type": "image/webp", "purpose": "any" }
+  ]
+}

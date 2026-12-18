@@ -1,0 +1,3 @@
+# Keep the requested clean admin URL while serving the dedicated login document.
+/admin-panel /admin-panel/index.html 200
+/admin-panel/ /admin-panel/index.html 200

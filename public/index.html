@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0b10">
+  <meta name="description" content="Fricaa — a premium gaming rewards platform. Complete eligible missions, collect points and redeem rewards.">
+  <meta property="og:title" content="Fricaa — Earn. Level Up. Redeem.">
+  <meta property="og:description" content="Complete eligible missions, collect points and unlock gaming rewards.">
+  <meta property="og:type" content="website">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <title>Fricaa — Earn. Level Up. Redeem.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <div class="app-shell">
+    <header class="topbar" id="topbar">
+      <a class="brand" href="/" data-nav="home" aria-label="Fricaa home">
+        <span class="brand-mark">F</span>
+        <span class="brand-word">fricaa<span class="brand-dot">.</span><small>REWARDS UNIVERSE</small></span>
+      </a>
+      <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+        <button data-nav="home" class="nav-link active">Home</button>
+        <button data-nav="earn" class="nav-link">Earn</button>
+        <button data-nav="shop" class="nav-link">Rewards</button>
+        <button data-nav="how" class="nav-link">How it works</button>
+      </nav>
+      <div class="top-actions" id="top-actions">
+        <button class="icon-btn" id="theme-toggle" title="Toggle theme" aria-label="Toggle theme">☼</button>
+        <button class="btn btn-ghost btn-small" data-action="login">Log in</button>
+        <button class="btn btn-primary btn-small" data-action="register">Create account <span>↗</span></button>
+      </div>
+      <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open navigation">☰</button>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="loading-state"><div class="loader-orbit"></div><p>Preparing your rewards universe…</p></section>
+    </main>
+
+    <footer class="site-footer" id="site-footer">
+      <div class="footer-brand"><span class="brand-mark">F</span><div><strong>Fricaa</strong><small>Earn. Level up. Redeem.</small></div></div>
+      <p>Rewards are subject to mission-provider terms, verification and availability.</p>
+      <div class="footer-links"><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="#support" data-nav="support">Support</a></div>
+      <span class="copyright">© <span id="year"></span> Fricaa</span>
+    </footer>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" aria-live="polite" aria-atomic="true"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
