@@ -1,3 +1,2 @@
-# Keep the requested clean admin URL while serving the dedicated login document.
+# Clean admin login URL. Keep the trailing-slash variant out to avoid Pages index normalization loops.
 /admin-panel /admin-panel/index.html 200
-/admin-panel/ /admin-panel/index.html 200
