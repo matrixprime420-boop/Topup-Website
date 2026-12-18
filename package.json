@@ -1,0 +1,16 @@
+{
+  "name": "fricaa-rewards-platform",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check functions/_lib.js && node --check 'functions/api/[[path]].js' && node --check public/app.js && node --check live-worker/src/index.js",
+    "validate": "python scripts/validate.py",
+    "dev": "wrangler pages dev ./public",
+    "deploy:pages": "wrangler pages deploy ./public --project-name fricaa",
+    "deploy:live": "cd live-worker && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.50.0"
+  }
+}
