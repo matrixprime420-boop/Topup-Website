@@ -1,0 +1,10 @@
+Cloudflare Worker Git build settings
+Repository: matrixprime420-boop/Topup-Website
+Worker name / project name: fricaa-live
+Production branch: main
+Root directory: live-worker
+Build command: (leave blank)
+Deploy command: npx wrangler deploy
+Preview command: leave default
+
+Do not use the repository root as this Worker root. The repository root belongs to the Fricaa Pages project. The existing Pages wrangler.jsonc references the separately deployed Worker through script_name: fricaa-live.

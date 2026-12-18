@@ -1,0 +1,94 @@
+diff --git a/functions/_lib.js b/functions/_lib.js
+--- a/functions/_lib.js
++++ b/functions/_lib.js
+@@ -25,7 +25,7 @@ export async function createSession(db, userId, request) {
+   const token = randomToken(32);
+   const tokenHash = await sha256Hex(token);
+   const expires = new Date(Date.now() + 14 * 86400_000).toISOString();
+-  await db.prepare('INSERT INTO sessions(id,user_id,token_hash,expires_at) VALUES(?,?,?,?)')
+-    .bind(newId(), userId, tokenHash, expires).run();
++  await db.prepare('INSERT INTO sessions(user_id,token_hash,expires_at) VALUES(?,?,?)')
++    .bind(userId, tokenHash, expires).run();
+   return sessionCookie(token, request);
+ }
+@@ -37,6 +37,6 @@ export async function getAuth(request, env) {
+   const row = await env.DB.prepare(`
+     SELECT u.id,u.full_name,u.email,u.email_verified,u.role,u.status,u.points,u.xp,u.level,u.referral_code,
+-           u.default_avatar,u.custom_avatar_key,u.created_at,s.id AS session_id
++           u.default_avatar,u.custom_avatar_key,u.created_at,s.token_hash AS session_id
+     FROM sessions s JOIN users u ON u.id=s.user_id
+     WHERE s.token_hash=? AND s.expires_at>? LIMIT 1
+   `).bind(tokenHash, new Date().toISOString()).first();
+@@ -54,16 +54,16 @@ export async function rateLimit(db, request, email, action, max = 10) {
+ export async function rateLimit(db, request, email, action, max = 10) {
+   const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+-  const emailHash = await sha256Hex(String(email || '').toLowerCase());
++  const identifierHash = await sha256Hex(String(email || '').toLowerCase());
+   const ipHash = await sha256Hex(ip);
+   const row = await db.prepare(`SELECT COUNT(*) AS count FROM auth_attempts
+-    WHERE email_hash=? AND ip_hash=? AND action=? AND created_at > datetime('now','-15 minutes')`)
+-    .bind(emailHash, ipHash, action).first();
++    WHERE identifier_hash=? AND ip_hash=? AND action=? AND created_at > datetime('now','-15 minutes')`)
++    .bind(identifierHash, ipHash, action).first();
+   if ((row?.count || 0) >= max) return false;
+-  return { emailHash, ipHash };
++  return { identifierHash, ipHash };
+ }
+ 
+ export async function recordAuthAttempt(db, keys, action, success) {
+   if (!keys) return;
+-  await db.prepare('INSERT INTO auth_attempts(email_hash,ip_hash,action,success) VALUES(?,?,?,?)')
+-    .bind(keys.emailHash, keys.ipHash, action, success ? 1 : 0).run();
++  await db.prepare('INSERT INTO auth_attempts(id,ip_hash,identifier_hash,action,success) VALUES(?,?,?,?,?)')
++    .bind(newId(), keys.ipHash, keys.identifierHash, action, success ? 1 : 0).run();
+ }
+diff --git a/public/app.js b/public/app.js
+--- a/public/app.js
++++ b/public/app.js
+@@ -5,5 +5,5 @@ const num = value => Number(value || 0).toLocaleString('en-US');
+ const money = value => `৳${num(value)}`;
+ const avatarNames = ['fox-mage','teal-adventurer','violet-witch','ice-knight','forest-archer','pink-healer','shadow-ninja','gold-engineer','ice-sorceress','dragon-tamer','lilac-bard','scholar'];
+-const avatarUrl = name => `/assets/avatar-${encodeURIComponent(name || 'fox-mage')}.webp`;
++const avatarUrl = name => `/assests/avatar-${encodeURIComponent(name || 'fox-mage')}.webp`;
+ const iconFor = category => ({offerwall:'◈',shortlink:'↗',video:'▷',survey:'▤',referral:'♧',sponsored:'✦',daily:'☼',other:'✧'})[category] || '✦';
+ const statusPill = status => {const s=String(status||'pending').toLowerCase();const kind=['completed','success','active','approved','paid','rewarded','resolved'].includes(s)?'success':['failed','banned','rejected','refunded','closed'].includes(s)?'danger':['processing','pending','pending_approval','waiting'].includes(s)?'warning':'info';return `<span class="pill ${kind}">${esc(s.replaceAll('_',' '))}</span>`;};
+diff --git a/public/sw.js b/public/sw.js
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -8,6 +8,6 @@ self.addEventListener('fetch', event => {
+   const url = new URL(event.request.url);
+   if (event.request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+-  if (url.pathname.startsWith('/assets/')) {
++  if (url.pathname.startsWith('/assests/')) {
+     event.respondWith(caches.open(CACHE).then(async cache => {
+       const cached = await cache.match(event.request);
+       if (cached) return cached;
+diff --git a/scripts/validate.py b/scripts/validate.py
+--- a/scripts/validate.py
++++ b/scripts/validate.py
+@@ -8,4 +8,8 @@ required = {'users','sessions','auth_attempts','settings','wallet_ledger','provid
+ missing = required - tables
+ if missing: raise SystemExit(f'Missing tables: {sorted(missing)}')
++session_columns = {r[1] for r in db.execute('PRAGMA table_info(sessions)')}
++if not {'token_hash','user_id','expires_at'} <= session_columns: raise SystemExit('Session schema is incomplete')
++auth_columns = {r[1] for r in db.execute('PRAGMA table_info(auth_attempts)')}
++if not {'id','ip_hash','identifier_hash','action','success'} <= auth_columns: raise SystemExit('Auth-attempt schema is incomplete')
+ order_columns = {r[1] for r in db.execute('PRAGMA table_info(orders)')}
+ if not {'supplier_cost_bdt','fulfillment_fee_bdt','points_reserved','status'} <= order_columns: raise SystemExit('Order schema is incomplete')
+@@ -22,9 +26,15 @@ if 'noindex, nofollow, noarchive' not in admin_page.read_text(): raise SystemExi
+ redirects = (ROOT/'public/_redirects').read_text()
+ if '/admin-panel /admin-panel/index.html 200' not in redirects: raise SystemExit('Clean admin URL rewrite is missing')
++if '/admin-panel/ /admin-panel/index.html 200' in redirects: raise SystemExit('Trailing-slash admin rewrite causes a Pages normalization loop')
+ if not (ROOT/'public/admin-panel/index.html').exists(): raise SystemExit('Admin page document is missing')
+ if 'fricaa-shell-v2' not in (ROOT/'public/sw.js').read_text(): raise SystemExit('Service worker cache version was not updated')
+-avatars = list((ROOT/'public/assets').glob('avatar-*.webp'))
++avatars = list((ROOT/'public/assests').glob('avatar-*.webp'))
+ if len(avatars) < 12: raise SystemExit(f'Expected 12 default avatars, found {len(avatars)}')
++lib = (ROOT/'functions/_lib.js').read_text()
++if 'email_hash' in lib or 'identifier_hash' not in lib: raise SystemExit('Auth-attempt SQL does not match the migration schema')
++if 'INSERT INTO sessions(user_id,token_hash,expires_at)' not in lib: raise SystemExit('Session insert does not match the migration schema')
++if 's.token_hash AS session_id' not in lib: raise SystemExit('Session lookup does not match the migration schema')
++if "`/assests/avatar-" not in frontend: raise SystemExit('Default avatar asset URL does not match the repository folder')
+ # Verify no obvious placeholder secret values are committed anywhere outside the config template.
+ for path in ROOT.rglob('*'):
+     if path.is_file() and path.suffix in {'.js','.json','.jsonc','.sql','.md'}:
